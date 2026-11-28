@@ -643,7 +643,8 @@ function initMemoryGame(){
 }
 
 // ===== FASE 3: LABIRINTO =====
-const MAZE_COLS = 7, MAZE_ROWS = 9;
+const MAZE_COLS = 9, MAZE_ROWS = 12;
+const MAZE_MIN_PATH = 38; // tamanho mínimo do caminho certo (deixa o labirinto mais difícil)
 let maze = [];          // maze[r][c] = { n, s, e, w } -> true quando tem parede
 let mazePos = { r:0, c:0 };
 let mazeDragging = false;
@@ -705,7 +706,12 @@ function initMaze(){
   mazeDone = false;
   mazeDragging = false;
   mazePos = { r:0, c:0 };
-  generateMaze();
+  // sorteia até sair um labirinto com caminho longo o bastante
+  for(let tries=0; tries<50; tries++){
+    generateMaze();
+    const path = shortPath({r:0,c:0}, {r:MAZE_ROWS-1,c:MAZE_COLS-1}, MAZE_ROWS*MAZE_COLS);
+    if(path && path.length >= MAZE_MIN_PATH) break;
+  }
   const wrap = document.getElementById('maze-wrap');
   document.getElementById('maze-feedback').textContent = '';
   mazeCell = Math.floor(Math.min(window.innerWidth*0.88, 330) / MAZE_COLS);
